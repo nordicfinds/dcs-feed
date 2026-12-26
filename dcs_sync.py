@@ -60,6 +60,11 @@ df_whitelist['Beholdning'] = df_whitelist['Stock']
 price_col = next((col for col in df_whitelist.columns if 'pris' in col.lower() or 'price' in col.lower()), 'Pris')
 df_whitelist['Parsed_Price'] = pd.to_numeric(df_whitelist[price_col].astype(str).str.replace(',', '.', regex=False), errors='coerce').fillna(0)
 
+# 5b. If DCS has several items with the same EAN, keep only one:
+# the one with the most stock first, then the cheapest
+df_whitelist = df_whitelist.sort_values(['Stock', 'Parsed_Price'], ascending=[False, True])
+df_whitelist = df_whitelist.drop_duplicates(subset='EAN_Clean', keep='first')
+
 df_final = df_whitelist.drop(columns=['EAN_Clean']).copy()
 
 # 6. Authenticated scraper session (pictures)
